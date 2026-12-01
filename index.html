@@ -1,286 +1,188 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ASHU AI - Virtual Assistant</title>
+<title>ASHU AI - 3D Assistant</title>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
 
 <style>
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+  background:#070916;
+  color:white;
+  font-family:Arial,sans-serif;
+  min-height:100vh;
 }
 
-body {
-  background: #070817;
-  color: white;
-  font-family: Arial, sans-serif;
-  min-height: 100vh;
-  overflow-x: hidden;
+header{
+  height:70px;
+  padding:0 25px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  background:#10152b;
+  border-bottom:1px solid #6859ff;
 }
 
-:root {
-  --cyan: #54eaff;
-  --purple: #a77bff;
-  --panel: rgba(19, 24, 49, .85);
+.logo{
+  color:#60eaff;
+  font-size:24px;
+  font-weight:bold;
+  letter-spacing:3px;
+  text-shadow:0 0 15px #00cfff;
 }
 
-header {
-  height: 75px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 30px;
-  background: rgba(13, 17, 39, .95);
-  border-bottom: 1px solid #6058ad55;
+.online{color:#36ffad;font-size:13px}
+
+.dashboard{
+  display:grid;
+  grid-template-columns:200px 1fr 250px;
+  gap:15px;
+  padding:15px;
 }
 
-.logo {
-  font-size: 25px;
-  font-weight: bold;
-  letter-spacing: 3px;
-  color: var(--cyan);
-  text-shadow: 0 0 15px var(--cyan);
+.panel{
+  background:#11172d;
+  border:1px solid #393c70;
+  border-radius:15px;
+  padding:17px;
 }
 
-.online {
-  color: #42ffb0;
-  font-size: 13px;
+h3{color:#60eaff;margin-bottom:18px}
+
+.menu{
+  background:#202747;
+  padding:14px;
+  border-radius:8px;
+  margin:10px 0;
+  cursor:pointer;
 }
 
-.layout {
-  display: grid;
-  grid-template-columns: 220px minmax(0, 1fr) 260px;
-  gap: 18px;
-  padding: 20px;
+.menu:hover{background:#394276}
+
+.center{text-align:center;min-width:0}
+
+.center h2{
+  color:#69eaff;
+  letter-spacing:3px;
+  margin:12px;
 }
 
-.panel {
-  background: var(--panel);
-  border: 1px solid #7774b544;
-  border-radius: 18px;
-  padding: 20px;
-  box-shadow: 0 0 30px #6558ff0c;
-  backdrop-filter: blur(15px);
+#avatar{
+  width:100%;
+  height:440px;
+  position:relative;
+  overflow:hidden;
+  background:radial-gradient(ellipse,#202d55,#080b19 70%);
+  border:1px solid #4b80bd;
+  border-radius:15px;
+  margin:15px auto;
 }
 
-.sidebar h3, .right h3 {
-  color: var(--cyan);
-  margin-bottom: 22px;
-  letter-spacing: 2px;
+#avatar canvas{
+  width:100%;
+  height:100%;
+  display:block;
+  cursor:grab;
 }
 
-.menu {
-  padding: 15px;
-  margin-bottom: 10px;
-  background: #202342;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  cursor: pointer;
-  transition: .3s;
+#avatar canvas:active{cursor:grabbing}
+
+.status{color:#64eaff;margin:12px}
+
+button{
+  padding:12px 18px;
+  margin:5px;
+  border:1px solid #63dfff;
+  border-radius:25px;
+  color:white;
+  background:linear-gradient(120deg,#633ed1,#087fba);
+  cursor:pointer;
+  font-weight:bold;
 }
 
-.menu:hover {
-  background: #34305d;
-  border-color: var(--purple);
-  transform: translateX(4px);
+button:hover{box-shadow:0 0 20px #54dfff}
+
+input{
+  padding:13px;
+  border:1px solid #55dfff;
+  background:#0b1022;
+  color:white;
+  border-radius:25px;
+  width:70%;
+  max-width:450px;
 }
 
-.center {
-  text-align: center;
-  min-height: 650px;
+.chat{
+  background:#080e20;
+  height:170px;
+  overflow:auto;
+  padding:12px;
+  text-align:left;
+  border-radius:10px;
+  margin-top:15px;
 }
 
-.center h2 {
-  color: var(--cyan);
-  letter-spacing: 3px;
-  margin: 12px;
+.message{
+  background:#202a49;
+  padding:10px;
+  margin:8px 0;
+  border-left:3px solid #55eaff;
+  border-radius:7px;
+  overflow-wrap:anywhere;
 }
 
-.subtitle {
-  color: #a6a9ca;
-  font-size: 13px;
+.info{
+  background:#202747;
+  padding:13px;
+  margin:10px 0;
+  border-radius:9px;
+  color:#b8c8e9;
+  font-size:13px;
 }
 
-.avatar-wrap {
-  width: 300px;
-  max-width: 100%;
-  height: 340px;
-  margin: 20px auto;
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.info b{color:#60eaff}
+
+.upload{
+  display:block;
+  margin:12px auto;
+  color:#9cecff;
+  font-size:12px;
+  max-width:100%;
 }
 
-.ring {
-  position: absolute;
-  width: 280px;
-  height: 280px;
-  border-radius: 50%;
-  border: 2px solid #60dfff55;
-  box-shadow: 0 0 35px #735aff44,
-              inset 0 0 35px #60dfff22;
-  animation: rotate 12s linear infinite;
+footer{
+  text-align:center;
+  padding:20px;
+  color:#8793b8;
 }
 
-.ring.two {
-  width: 310px;
-  height: 230px;
-  border-color: #ad77ff66;
-  transform: rotateX(65deg);
-  animation: rotate 8s linear infinite reverse;
-}
-
-@keyframes rotate {
-  to { transform: rotate(360deg); }
-}
-
-.avatar {
-  width: 205px;
-  height: 275px;
-  position: relative;
-  z-index: 2;
-  filter: drop-shadow(0 0 25px #55cfff77);
-  animation: float 4s ease-in-out infinite;
-}
-
-@keyframes float {
-  0%,100% { transform: translateY(0); }
-  50% { transform: translateY(-9px); }
-}
-
-.avatar svg {
-  width: 100%;
-  height: 100%;
-}
-
-#mouth {
-  transform-origin: center;
-}
-
-.speaking #mouth {
-  animation: talk .18s infinite alternate;
-}
-
-@keyframes talk {
-  from { transform: scaleY(.5); }
-  to { transform: scaleY(1.8); }
-}
-
-#eyes {
-  animation: blink 4s infinite;
-  transform-origin: center;
-}
-
-@keyframes blink {
-  0%, 46%, 50%, 100% { transform: scaleY(1); }
-  48% { transform: scaleY(.08); }
-}
-
-.status {
-  color: var(--cyan);
-  margin: 12px;
-  font-size: 15px;
-}
-
-button {
-  border: 1px solid #6fceff66;
-  background: linear-gradient(120deg,#6750dc,#148cba);
-  color: white;
-  padding: 13px 22px;
-  border-radius: 30px;
-  cursor: pointer;
-  font-weight: bold;
-  margin: 5px;
-  transition: .3s;
-}
-
-button:hover {
-  box-shadow: 0 0 20px #50cfff77;
-  transform: translateY(-2px);
-}
-
-.mic {
-  background: linear-gradient(120deg,#9c54e8,#2777d5);
-  padding: 16px 28px;
-}
-
-.chat {
-  margin-top: 25px;
-  height: 190px;
-  overflow-y: auto;
-  text-align: left;
-  padding: 12px;
-  border-radius: 12px;
-  background: #0a1026;
-  border: 1px solid #5b5b9d55;
-}
-
-.message {
-  background: #1a2140;
-  border-left: 3px solid var(--cyan);
-  border-radius: 8px;
-  padding: 11px;
-  margin: 9px 0;
-  font-size: 14px;
-  overflow-wrap: anywhere;
-}
-
-input {
-  width: 70%;
-  max-width: 450px;
-  padding: 14px;
-  border-radius: 25px;
-  background: #11172f;
-  border: 1px solid #7773d5;
-  color: white;
-  outline: none;
-  margin-top: 20px;
-}
-
-.right .info {
-  background: #202342;
-  padding: 15px;
-  margin-bottom: 12px;
-  border-radius: 10px;
-  color: #c5c9e8;
-  font-size: 13px;
-}
-
-.info b {
-  display: block;
-  color: var(--cyan);
-  margin-bottom: 8px;
-}
-
-footer {
-  padding: 20px;
-  text-align: center;
-  color: #797eaa;
-}
-
-@media(max-width: 950px) {
-  .layout {
-    grid-template-columns: 1fr;
+@media(max-width:850px){
+  .dashboard{grid-template-columns:1fr}
+  .sidebar{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
   }
-  .sidebar {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-  }
-  .sidebar h3 {
-    grid-column: 1/-1;
-  }
+  .sidebar h3{grid-column:1/-1}
+  #avatar{height:380px}
 }
 
-@media(max-width: 500px) {
-  header { padding: 0 14px; }
-  .logo { font-size: 19px; }
-  .layout { padding: 10px; }
-  .panel { padding: 14px; }
-  input { width: 100%; }
+@media(max-width:450px){
+  header{padding:12px}
+  .logo{font-size:18px}
+  .dashboard{padding:8px}
+  #avatar{height:330px}
+  input{width:100%}
 }
 </style>
 </head>
@@ -292,174 +194,83 @@ footer {
   <div class="online">● SYSTEM ONLINE</div>
 </header>
 
-<div class="layout">
+<div class="dashboard">
 
 <aside class="panel sidebar">
-  <h3>CONTROL CENTER</h3>
-  <div class="menu">⌂ Dashboard</div>
-  <div class="menu">🧠 Memory</div>
+  <h3>CONTROL PANEL</h3>
+  <div class="menu">🏠 Dashboard</div>
+  <div class="menu">🧠 AI Memory</div>
   <div class="menu">🎤 Voice Control</div>
-  <div class="menu">✦ AI Skills</div>
+  <div class="menu">✨ AI Skills</div>
   <div class="menu">⚙ Settings</div>
-  <div class="menu">👤 About</div>
 </aside>
 
 <main class="panel center">
 
-  <h2>YOUR AI COMPANION</h2>
-  <p class="subtitle">Advanced Virtual Intelligence System</p>
+  <h2>ASHU AI AVATAR</h2>
+  <p>YOUR 3D VIRTUAL ASSISTANT</p>
 
-  <div class="avatar-wrap" id="avatarWrap">
-    <div class="ring"></div>
-    <div class="ring two"></div>
-
-    <div class="avatar">
-      <svg viewBox="0 0 220 300"
-           xmlns="http://www.w3.org/2000/svg">
-
-        <defs>
-          <linearGradient id="hair" x1="0" y1="0" x2="1" y2="1">
-            <stop stop-color="#b9d8ff"/>
-            <stop offset=".45" stop-color="#6154a8"/>
-            <stop offset="1" stop-color="#161a45"/>
-          </linearGradient>
-
-          <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1">
-            <stop stop-color="#ffe0d4"/>
-            <stop offset="1" stop-color="#bd8c91"/>
-          </linearGradient>
-
-          <linearGradient id="dress" x1="0" y1="0" x2="1" y2="1">
-            <stop stop-color="#8b76ff"/>
-            <stop offset="1" stop-color="#132e65"/>
-          </linearGradient>
-        </defs>
-
-        <!-- shoulders and dress -->
-        <path d="M35 300 Q38 235 78 226 L142 226
-                 Q185 240 190 300Z"
-              fill="url(#dress)" stroke="#75dfff" stroke-width="2"/>
-
-        <!-- neck -->
-        <path d="M89 197 L87 240 Q110 260 133 240
-                 L130 194Z" fill="url(#skin)"/>
-
-        <!-- hair back -->
-        <path d="M38 110 Q25 12 108 12
-                 Q199 10 183 117
-                 L177 225 Q150 253 145 202
-                 L70 211 Q62 255 43 217Z"
-              fill="url(#hair)" stroke="#8f9fff" stroke-width="2"/>
-
-        <!-- face -->
-        <path d="M62 90 Q60 45 108 42
-                 Q161 43 160 99
-                 L152 160 Q141 206 110 210
-                 Q76 205 66 161Z"
-              fill="url(#skin)"/>
-
-        <!-- front hair -->
-        <path d="M59 107 Q46 39 109 27
-                 Q174 29 166 99
-                 Q144 66 119 70
-                 Q88 71 59 107Z"
-              fill="url(#hair)"/>
-
-        <path d="M61 94 Q43 119 56 184
-                 L41 206 Q24 125 48 78Z"
-              fill="url(#hair)"/>
-
-        <path d="M158 91 Q183 122 168 207
-                 L184 220 Q203 113 172 75Z"
-              fill="url(#hair)"/>
-
-        <!-- eyes -->
-        <g id="eyes" fill="#29294c">
-          <ellipse cx="85" cy="132" rx="6" ry="4"/>
-          <ellipse cx="136" cy="132" rx="6" ry="4"/>
-        </g>
-
-        <path d="M74 122 Q85 115 96 122"
-              stroke="#503c55" stroke-width="3" fill="none"/>
-        <path d="M125 122 Q136 115 148 122"
-              stroke="#503c55" stroke-width="3" fill="none"/>
-
-        <!-- nose -->
-        <path d="M110 136 L106 153 Q110 157 115 153"
-              stroke="#9d6c71" fill="none" stroke-width="2"/>
-
-        <!-- mouth -->
-        <ellipse id="mouth" cx="110" cy="174"
-                 rx="8" ry="2.5" fill="#a74468"/>
-
-        <!-- earrings -->
-        <circle cx="60" cy="158" r="4" fill="#65eaff"/>
-        <circle cx="160" cy="158" r="4" fill="#65eaff"/>
-
-        <!-- necklace -->
-        <path d="M82 229 Q110 251 138 229"
-              fill="none" stroke="#64edff" stroke-width="2"/>
-        <circle cx="110" cy="246" r="5" fill="#70edff"/>
-
-        <!-- chest glow -->
-        <path d="M95 275 L110 261 L125 275"
-              fill="none" stroke="#65efff" stroke-width="2"/>
-
-      </svg>
+  <div id="avatar">
+    <div id="loading" style="
+      position:absolute;top:50%;width:100%;
+      text-align:center;color:#67eaff">
+      Initializing 3D Avatar...
     </div>
   </div>
 
-  <h3 id="status" class="status">Hello! I am ASHU AI.</h3>
-  <p class="subtitle">Your intelligent virtual assistant</p>
+  <p class="status" id="status">Hello! I am ready.</p>
 
-  <button class="mic" onclick="startListening()">
-    🎤 TALK TO ME
-  </button>
+  <button onclick="startVoice()">🎤 TALK TO AI</button>
+  <button onclick="stopVoice()">■ STOP</button>
 
-  <button onclick="stopSpeaking()">■ STOP VOICE</button>
+  <br>
+
+  <label class="upload">
+    Upload your 3D Girl Model (.glb):
+    <input type="file" id="modelFile" accept=".glb,.gltf">
+  </label>
 
   <div>
     <input id="userInput"
       placeholder="Type your message..."
       onkeydown="if(event.key==='Enter')sendMessage()">
-
     <button onclick="sendMessage()">SEND ➤</button>
   </div>
 
   <div class="chat" id="chat">
     <div class="message">
-      ✨ ASHU AI: Hello! How can I help you today?
+      ASHU AI: नमस्ते! मैं आपकी AI Assistant हूँ।
     </div>
   </div>
 
 </main>
 
-<aside class="panel right">
+<aside class="panel">
   <h3>AI INFORMATION</h3>
 
   <div class="info">
-    <b>✦ AI Name</b>
-    ASHU AI
+    <b>Assistant Name</b>
+    <p>ASHU AI</p>
   </div>
 
   <div class="info">
-    <b>🎤 Voice System</b>
-    Female voice preference
+    <b>Avatar Engine</b>
+    <p>Three.js 3D</p>
   </div>
 
   <div class="info">
-    <b>🧠 Intelligence</b>
-    Local Demo
+    <b>Voice</b>
+    <p>Female voice preference</p>
   </div>
 
   <div class="info">
-    <b>🌐 Language</b>
-    Hindi / English
+    <b>Language</b>
+    <p>Hindi / English</p>
   </div>
 
   <div class="info">
-    <b>⚡ Status</b>
-    Ready
+    <b>AI Mode</b>
+    <p>Demo Mode</p>
   </div>
 
   <button onclick="clearChat()">CLEAR CHAT</button>
@@ -471,192 +282,384 @@ footer {
   ASHU AI © 2026 | FUTURE INTELLIGENCE
 </footer>
 
-<script>
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
-const input = document.getElementById("userInput");
-const chat = document.getElementById("chat");
+const holder = document.getElementById("avatar");
 const statusText = document.getElementById("status");
-const avatar = document.getElementById("avatarWrap");
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x090e20);
+
+const camera = new THREE.PerspectiveCamera(
+  35,
+  holder.clientWidth / holder.clientHeight,
+  0.1,
+  100
+);
+
+camera.position.set(0, 1.5, 7);
+
+const renderer = new THREE.WebGLRenderer({
+  antialias:true,
+  alpha:true
+});
+
+renderer.setSize(holder.clientWidth, holder.clientHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+holder.appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0xffffff,1.7));
+
+const light1 = new THREE.PointLight(0x56ddff,45);
+light1.position.set(3,4,4);
+scene.add(light1);
+
+const light2 = new THREE.PointLight(0x9c4dff,35);
+light2.position.set(-3,1,2);
+scene.add(light2);
+
+const group = new THREE.Group();
+scene.add(group);
+
+// Materials
+const skin = new THREE.MeshStandardMaterial({
+  color:0xe9b6a9,
+  roughness:0.7
+});
+
+const hair = new THREE.MeshStandardMaterial({
+  color:0x24213d,
+  roughness:0.35
+});
+
+const dress = new THREE.MeshStandardMaterial({
+  color:0x343e9b,
+  metalness:0.3,
+  roughness:0.4
+});
+
+const eyeMat = new THREE.MeshStandardMaterial({
+  color:0x161629
+});
+
+const glowMat = new THREE.MeshStandardMaterial({
+  color:0x42dfff,
+  emissive:0x087dff,
+  emissiveIntensity:1
+});
+
+function sphere(parent, x,y,z, sx,sy,sz, material){
+  const mesh = new THREE.Mesh(
+    new THREE.SphereGeometry(1,40,32),
+    material
+  );
+
+  mesh.position.set(x,y,z);
+  mesh.scale.set(sx,sy,sz);
+  parent.add(mesh);
+  return mesh;
+}
+
+// Body
+sphere(group,0,-1.1,0,0.8,1.0,0.43,dress);
+
+// Neck
+sphere(group,0,-0.12,0,0.23,0.48,0.23,skin);
+
+// Face
+const face = sphere(group,0,0.85,0,0.69,0.92,0.58,skin);
+
+// Hair cap
+sphere(group,0,1.45,-0.04,0.74,0.58,0.62,hair);
+
+// Side hair
+sphere(group,-0.64,0.55,-0.08,0.2,1.05,0.31,hair);
+sphere(group,0.64,0.55,-0.08,0.2,1.05,0.31,hair);
+
+// Front hair
+sphere(group,-0.28,1.47,0.43,0.4,0.23,0.2,hair);
+sphere(group,0.28,1.48,0.43,0.4,0.23,0.2,hair);
+
+// Eyes
+sphere(group,-0.25,0.91,0.51,0.075,0.045,0.035,eyeMat);
+sphere(group,0.25,0.91,0.51,0.075,0.045,0.035,eyeMat);
+
+// Nose
+sphere(group,0,0.69,0.55,0.065,0.13,0.07,skin);
+
+// Mouth
+const mouth = sphere(
+  group,0,0.42,0.54,0.12,0.025,0.035,
+  new THREE.MeshStandardMaterial({color:0x9b3e62})
+);
+
+// Eyebrows
+sphere(group,-0.25,1.06,0.52,0.14,0.025,0.035,hair);
+sphere(group,0.25,1.06,0.52,0.14,0.025,0.035,hair);
+
+// Earrings
+sphere(group,-0.69,0.47,0.03,0.055,0.09,0.055,glowMat);
+sphere(group,0.69,0.47,0.03,0.055,0.09,0.055,glowMat);
+
+// Necklace
+sphere(group,0,-0.36,0.4,0.08,0.08,0.06,glowMat);
+
+// Hologram rings
+const ringMaterial = new THREE.MeshBasicMaterial({
+  color:0x4bdfff,
+  transparent:true,
+  opacity:0.65
+});
+
+const ring = new THREE.Mesh(
+  new THREE.TorusGeometry(1.5,0.012,12,120),
+  ringMaterial
+);
+
+ring.rotation.x = Math.PI/2.7;
+ring.position.y = -0.8;
+group.add(ring);
+
+const ring2 = new THREE.Mesh(
+  new THREE.TorusGeometry(1.8,0.009,12,120),
+  new THREE.MeshBasicMaterial({
+    color:0x9d65ff,
+    transparent:true,
+    opacity:0.5
+  })
+);
+
+ring2.rotation.x = Math.PI/2.3;
+group.add(ring2);
+
+// Drag rotation
+let dragging = false;
+let lastX = 0;
+
+renderer.domElement.addEventListener("pointerdown",e=>{
+  dragging = true;
+  lastX = e.clientX;
+});
+
+window.addEventListener("pointerup",()=>{
+  dragging = false;
+});
+
+window.addEventListener("pointermove",e=>{
+  if(!dragging)return;
+  group.rotation.y += (e.clientX-lastX)*0.008;
+  lastX = e.clientX;
+});
+
+// Upload actual GLB model
+const loader = new GLTFLoader();
+
+document.getElementById("modelFile").addEventListener("change",e=>{
+  const file = e.target.files[0];
+  if(!file)return;
+
+  const url = URL.createObjectURL(file);
+
+  loader.load(url,gltf=>{
+    group.clear();
+
+    const model = gltf.scene;
+
+    const box = new THREE.Box3().setFromObject(model);
+    const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
+
+    const maxSize = Math.max(size.x,size.y,size.z);
+    model.scale.setScalar(3.2/maxSize);
+
+    model.position.set(
+      -center.x*model.scale.x,
+      -center.y*model.scale.y,
+      -center.z*model.scale.z
+    );
+
+    group.add(model);
+
+    statusText.textContent = "3D Model Loaded!";
+    URL.revokeObjectURL(url);
+  },undefined,error=>{
+    console.error(error);
+    statusText.textContent = "Model loading failed";
+    URL.revokeObjectURL(url);
+    alert("GLB model load nahi hua. Valid .glb file try karein.");
+  });
+});
+
+// Animation
+let clock = new THREE.Clock();
+
+function animate(){
+  requestAnimationFrame(animate);
+
+  const t = clock.getElapsedTime();
+
+  if(!dragging){
+    group.rotation.y += 0.002;
+  }
+
+  group.position.y = Math.sin(t*1.3)*0.035;
+
+  ring.rotation.z += 0.003;
+  ring2.rotation.z -= 0.002;
+
+  renderer.render(scene,camera);
+}
+
+animate();
+
+document.getElementById("loading").style.display="none";
+
+window.addEventListener("resize",()=>{
+  camera.aspect = holder.clientWidth/holder.clientHeight;
+  camera.updateProjectionMatrix();
+
+  renderer.setSize(holder.clientWidth,holder.clientHeight);
+});
+
+// Chat and Voice
+const chat = document.getElementById("chat");
+const input = document.getElementById("userInput");
 
 let voices = [];
-let recognition = null;
 
-function loadVoices() {
-  if (!("speechSynthesis" in window)) return;
+function loadVoices(){
   voices = speechSynthesis.getVoices();
 }
 
-loadVoices();
-
-if ("speechSynthesis" in window) {
+if("speechSynthesis" in window){
+  loadVoices();
   speechSynthesis.onvoiceschanged = loadVoices;
 }
 
-function addMessage(name, text) {
-  const msg = document.createElement("div");
-  msg.className = "message";
-  msg.textContent = name + ": " + text;
-  chat.appendChild(msg);
-  chat.scrollTop = chat.scrollHeight;
+function addMessage(name,text){
+  const div = document.createElement("div");
+  div.className="message";
+  div.textContent=name+": "+text;
+  chat.appendChild(div);
+  chat.scrollTop=chat.scrollHeight;
 }
 
-function femaleVoice(language) {
-  const lang = language.toLowerCase();
-
-  const candidates = voices.filter(v =>
-    v.lang.toLowerCase().startsWith(lang)
-  );
-
-  return candidates.find(v =>
-    /female|woman|zira|heera|samantha|google.*hindi/i.test(v.name)
-  ) || candidates[0] || voices[0];
-}
-
-function speak(text) {
-  if (!("speechSynthesis" in window)) {
-    statusText.textContent = "Speech not supported";
-    return;
-  }
+function speak(text){
+  if(!("speechSynthesis" in window))return;
 
   speechSynthesis.cancel();
 
-  const utterance = new SpeechSynthesisUtterance(text);
+  const msg = new SpeechSynthesisUtterance(text);
+  msg.lang=/[\u0900-\u097F]/.test(text)?"hi-IN":"en-US";
+  msg.rate=0.92;
+  msg.pitch=1.15;
 
-  const language = /[\u0900-\u097F]/.test(text)
-    ? "hi-IN"
-    : "en-US";
+  const matching=voices.filter(v=>
+    v.lang.toLowerCase().startsWith(
+      msg.lang.toLowerCase().slice(0,2)
+    )
+  );
 
-  utterance.lang = language;
+  const female=matching.find(v=>
+    /female|woman|zira|heera|samantha/i.test(v.name)
+  );
 
-  const voice = femaleVoice(language);
-  if (voice) utterance.voice = voice;
+  if(female)msg.voice=female;
+  else if(matching[0])msg.voice=matching[0];
 
-  utterance.rate = 0.92;
-  utterance.pitch = 1.15;
-
-  utterance.onstart = () => {
-    statusText.textContent = "Speaking...";
-    avatar.classList.add("speaking");
+  msg.onstart=()=>{
+    statusText.textContent="ASHU AI is speaking...";
   };
 
-  utterance.onend = () => {
-    statusText.textContent = "I am listening...";
-    avatar.classList.remove("speaking");
+  msg.onend=()=>{
+    statusText.textContent="Ready to assist you";
   };
 
-  utterance.onerror = () => {
-    avatar.classList.remove("speaking");
-    statusText.textContent = "Voice unavailable";
-  };
-
-  speechSynthesis.speak(utterance);
+  speechSynthesis.speak(msg);
 }
 
-function getReply(message) {
-  const m = message.toLowerCase();
+function getReply(text){
+  const m=text.toLowerCase();
 
-  if (m.includes("hello") || m.includes("नमस्ते")) {
-    return "नमस्ते! मैं आपकी ASHU AI असिस्टेंट हूँ। बताइए, मैं आपकी क्या मदद करूँ?";
-  }
+  if(m.includes("hello")||m.includes("नमस्ते"))
+    return "नमस्ते! मैं आपकी ASHU AI हूँ। बताइए क्या मदद चाहिए?";
 
-  if (m.includes("name") || m.includes("नाम")) {
-    return "मेरा नाम ASHU AI है। मैं आपकी वर्चुअल असिस्टेंट हूँ।";
-  }
+  if(m.includes("name")||m.includes("नाम"))
+    return "मेरा नाम ASHU AI है।";
 
-  if (m.includes("time") || m.includes("समय")) {
-    return "अभी समय है " + new Date().toLocaleTimeString("hi-IN");
-  }
+  if(m.includes("time")||m.includes("समय"))
+    return "अभी समय है "+new Date().toLocaleTimeString("hi-IN");
 
-  if (m.includes("date") || m.includes("तारीख")) {
-    return "आज की तारीख है " + new Date().toLocaleDateString("hi-IN");
-  }
+  if(m.includes("date")||m.includes("तारीख"))
+    return "आज की तारीख है "+new Date().toLocaleDateString("hi-IN");
 
-  if (m.includes("how are you") || m.includes("कैसी हो")) {
-    return "मैं बिल्कुल तैयार हूँ। आप बताइए, कैसे हैं?";
-  }
+  if(m.includes("कैसी हो")||m.includes("how are you"))
+    return "मैं तैयार हूँ! आप बताइए, मैं क्या मदद करूँ?";
 
-  if (m.includes("who made you") || m.includes("किसने बनाया")) {
-    return "मुझे ASHU AI प्रोजेक्ट के रूप में बनाया जा रहा है।";
-  }
+  if(m.includes("bye")||m.includes("बाय"))
+    return "अलविदा! फिर मिलेंगे।";
 
-  if (m.includes("bye") || m.includes("बाय")) {
-    return "अलविदा! फिर मिलेंगे। आपका दिन अच्छा रहे।";
-  }
-
-  return "मैंने आपका सवाल सुना। अभी मैं Demo Mode में हूँ। असली AI जवाब के लिए मुझे AI Backend से जोड़ना होगा।";
+  return "मैंने आपका सवाल सुना। अभी मैं Demo Mode में हूँ। असली AI जवाब के लिए AI Backend जोड़ना होगा।";
 }
 
-function sendMessage() {
-  const message = input.value.trim();
+window.sendMessage=function(){
+  const text=input.value.trim();
+  if(!text)return;
 
-  if (!message) return;
+  addMessage("YOU",text);
+  input.value="";
 
-  addMessage("YOU", message);
-  input.value = "";
+  statusText.textContent="Thinking...";
 
-  statusText.textContent = "Thinking...";
-
-  setTimeout(() => {
-    const reply = getReply(message);
-    addMessage("ASHU AI", reply);
+  setTimeout(()=>{
+    const reply=getReply(text);
+    addMessage("ASHU AI",reply);
     speak(reply);
-  }, 500);
-}
+  },500);
+};
 
-function startListening() {
-  const SpeechRecognition =
-    window.SpeechRecognition ||
-    window.webkitSpeechRecognition;
+window.startVoice=function(){
+  const SpeechRecognition=
+    window.SpeechRecognition||window.webkitSpeechRecognition;
 
-  if (!SpeechRecognition) {
-    alert("Chrome में Voice Recognition उपलब्ध नहीं है।");
+  if(!SpeechRecognition){
+    alert("Chrome mein voice recognition try karein.");
     return;
   }
 
-  if (recognition) {
-    recognition.stop();
-  }
+  const recognition=new SpeechRecognition();
+  recognition.lang="hi-IN";
+  recognition.interimResults=false;
 
-  recognition = new SpeechRecognition();
-  recognition.lang = "hi-IN";
-  recognition.continuous = false;
-  recognition.interimResults = false;
-
-  recognition.onstart = () => {
-    statusText.textContent = "Listening to you...";
+  recognition.onstart=()=>{
+    statusText.textContent="Listening...";
   };
 
-  recognition.onresult = event => {
-    input.value = event.results[0][0].transcript;
-    sendMessage();
+  recognition.onresult=e=>{
+    input.value=e.results[0][0].transcript;
+    window.sendMessage();
   };
 
-  recognition.onerror = () => {
-    statusText.textContent = "Please try speaking again.";
-  };
-
-  recognition.onend = () => {
-    if (!avatar.classList.contains("speaking")) {
-      statusText.textContent = "Ready";
-    }
+  recognition.onerror=()=>{
+    statusText.textContent="Voice error. Try again.";
   };
 
   recognition.start();
-}
+};
 
-function stopSpeaking() {
-  if ("speechSynthesis" in window) {
-    speechSynthesis.cancel();
-  }
+window.stopVoice=function(){
+  speechSynthesis.cancel();
+  statusText.textContent="Voice stopped";
+};
 
-  avatar.classList.remove("speaking");
-  statusText.textContent = "Voice stopped";
-}
-
-function clearChat() {
-  chat.innerHTML = "";
-  addMessage("ASHU AI", "Chat cleared. How can I help?");
-}
+window.clearChat=function(){
+  chat.innerHTML="";
+  addMessage("ASHU AI","Chat cleared!");
+};
 
 </script>
 
