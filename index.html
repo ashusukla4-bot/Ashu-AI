@@ -1,34 +1,664 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ASHU AI</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASHU AI - Virtual Assistant</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #070817;
+  color: white;
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+:root {
+  --cyan: #54eaff;
+  --purple: #a77bff;
+  --panel: rgba(19, 24, 49, .85);
+}
+
+header {
+  height: 75px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 30px;
+  background: rgba(13, 17, 39, .95);
+  border-bottom: 1px solid #6058ad55;
+}
+
+.logo {
+  font-size: 25px;
+  font-weight: bold;
+  letter-spacing: 3px;
+  color: var(--cyan);
+  text-shadow: 0 0 15px var(--cyan);
+}
+
+.online {
+  color: #42ffb0;
+  font-size: 13px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr) 260px;
+  gap: 18px;
+  padding: 20px;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid #7774b544;
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: 0 0 30px #6558ff0c;
+  backdrop-filter: blur(15px);
+}
+
+.sidebar h3, .right h3 {
+  color: var(--cyan);
+  margin-bottom: 22px;
+  letter-spacing: 2px;
+}
+
+.menu {
+  padding: 15px;
+  margin-bottom: 10px;
+  background: #202342;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: .3s;
+}
+
+.menu:hover {
+  background: #34305d;
+  border-color: var(--purple);
+  transform: translateX(4px);
+}
+
+.center {
+  text-align: center;
+  min-height: 650px;
+}
+
+.center h2 {
+  color: var(--cyan);
+  letter-spacing: 3px;
+  margin: 12px;
+}
+
+.subtitle {
+  color: #a6a9ca;
+  font-size: 13px;
+}
+
+.avatar-wrap {
+  width: 300px;
+  max-width: 100%;
+  height: 340px;
+  margin: 20px auto;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ring {
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  border: 2px solid #60dfff55;
+  box-shadow: 0 0 35px #735aff44,
+              inset 0 0 35px #60dfff22;
+  animation: rotate 12s linear infinite;
+}
+
+.ring.two {
+  width: 310px;
+  height: 230px;
+  border-color: #ad77ff66;
+  transform: rotateX(65deg);
+  animation: rotate 8s linear infinite reverse;
+}
+
+@keyframes rotate {
+  to { transform: rotate(360deg); }
+}
+
+.avatar {
+  width: 205px;
+  height: 275px;
+  position: relative;
+  z-index: 2;
+  filter: drop-shadow(0 0 25px #55cfff77);
+  animation: float 4s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+
+.avatar svg {
+  width: 100%;
+  height: 100%;
+}
+
+#mouth {
+  transform-origin: center;
+}
+
+.speaking #mouth {
+  animation: talk .18s infinite alternate;
+}
+
+@keyframes talk {
+  from { transform: scaleY(.5); }
+  to { transform: scaleY(1.8); }
+}
+
+#eyes {
+  animation: blink 4s infinite;
+  transform-origin: center;
+}
+
+@keyframes blink {
+  0%, 46%, 50%, 100% { transform: scaleY(1); }
+  48% { transform: scaleY(.08); }
+}
+
+.status {
+  color: var(--cyan);
+  margin: 12px;
+  font-size: 15px;
+}
+
+button {
+  border: 1px solid #6fceff66;
+  background: linear-gradient(120deg,#6750dc,#148cba);
+  color: white;
+  padding: 13px 22px;
+  border-radius: 30px;
+  cursor: pointer;
+  font-weight: bold;
+  margin: 5px;
+  transition: .3s;
+}
+
+button:hover {
+  box-shadow: 0 0 20px #50cfff77;
+  transform: translateY(-2px);
+}
+
+.mic {
+  background: linear-gradient(120deg,#9c54e8,#2777d5);
+  padding: 16px 28px;
+}
+
+.chat {
+  margin-top: 25px;
+  height: 190px;
+  overflow-y: auto;
+  text-align: left;
+  padding: 12px;
+  border-radius: 12px;
+  background: #0a1026;
+  border: 1px solid #5b5b9d55;
+}
+
+.message {
+  background: #1a2140;
+  border-left: 3px solid var(--cyan);
+  border-radius: 8px;
+  padding: 11px;
+  margin: 9px 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+input {
+  width: 70%;
+  max-width: 450px;
+  padding: 14px;
+  border-radius: 25px;
+  background: #11172f;
+  border: 1px solid #7773d5;
+  color: white;
+  outline: none;
+  margin-top: 20px;
+}
+
+.right .info {
+  background: #202342;
+  padding: 15px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  color: #c5c9e8;
+  font-size: 13px;
+}
+
+.info b {
+  display: block;
+  color: var(--cyan);
+  margin-bottom: 8px;
+}
+
+footer {
+  padding: 20px;
+  text-align: center;
+  color: #797eaa;
+}
+
+@media(max-width: 950px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  .sidebar {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .sidebar h3 {
+    grid-column: 1/-1;
+  }
+}
+
+@media(max-width: 500px) {
+  header { padding: 0 14px; }
+  .logo { font-size: 19px; }
+  .layout { padding: 10px; }
+  .panel { padding: 14px; }
+  input { width: 100%; }
+}
+</style>
 </head>
+
 <body>
 
-  <header>
-    <h2>⚡ ASHU AI</h2>
-    <span>PERSONAL AI ASSISTANT</span>
-  </header>
+<header>
+  <div class="logo">✦ ASHU AI</div>
+  <div class="online">● SYSTEM ONLINE</div>
+</header>
 
-  <main>
-    <section class="panel">
-      <h3>🤖 AI CORE</h3>
-      <div class="orb">AI</div>
-      <h2>Welcome to ASHU AI</h2>
-      <p>Your personal intelligent assistant.</p>
+<div class="layout">
 
-      <button onclick="startListening()">🎤 Speak</button>
+<aside class="panel sidebar">
+  <h3>CONTROL CENTER</h3>
+  <div class="menu">⌂ Dashboard</div>
+  <div class="menu">🧠 Memory</div>
+  <div class="menu">🎤 Voice Control</div>
+  <div class="menu">✦ AI Skills</div>
+  <div class="menu">⚙ Settings</div>
+  <div class="menu">👤 About</div>
+</aside>
 
-      <input id="userInput" placeholder="Type your message...">
-      <button onclick="sendMessage()">Send</button>
+<main class="panel center">
 
-      <div id="response">System Online...</div>
-    </section>
-  </main>
+  <h2>YOUR AI COMPANION</h2>
+  <p class="subtitle">Advanced Virtual Intelligence System</p>
 
-  <script src="script.js"></script>
+  <div class="avatar-wrap" id="avatarWrap">
+    <div class="ring"></div>
+    <div class="ring two"></div>
+
+    <div class="avatar">
+      <svg viewBox="0 0 220 300"
+           xmlns="http://www.w3.org/2000/svg">
+
+        <defs>
+          <linearGradient id="hair" x1="0" y1="0" x2="1" y2="1">
+            <stop stop-color="#b9d8ff"/>
+            <stop offset=".45" stop-color="#6154a8"/>
+            <stop offset="1" stop-color="#161a45"/>
+          </linearGradient>
+
+          <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1">
+            <stop stop-color="#ffe0d4"/>
+            <stop offset="1" stop-color="#bd8c91"/>
+          </linearGradient>
+
+          <linearGradient id="dress" x1="0" y1="0" x2="1" y2="1">
+            <stop stop-color="#8b76ff"/>
+            <stop offset="1" stop-color="#132e65"/>
+          </linearGradient>
+        </defs>
+
+        <!-- shoulders and dress -->
+        <path d="M35 300 Q38 235 78 226 L142 226
+                 Q185 240 190 300Z"
+              fill="url(#dress)" stroke="#75dfff" stroke-width="2"/>
+
+        <!-- neck -->
+        <path d="M89 197 L87 240 Q110 260 133 240
+                 L130 194Z" fill="url(#skin)"/>
+
+        <!-- hair back -->
+        <path d="M38 110 Q25 12 108 12
+                 Q199 10 183 117
+                 L177 225 Q150 253 145 202
+                 L70 211 Q62 255 43 217Z"
+              fill="url(#hair)" stroke="#8f9fff" stroke-width="2"/>
+
+        <!-- face -->
+        <path d="M62 90 Q60 45 108 42
+                 Q161 43 160 99
+                 L152 160 Q141 206 110 210
+                 Q76 205 66 161Z"
+              fill="url(#skin)"/>
+
+        <!-- front hair -->
+        <path d="M59 107 Q46 39 109 27
+                 Q174 29 166 99
+                 Q144 66 119 70
+                 Q88 71 59 107Z"
+              fill="url(#hair)"/>
+
+        <path d="M61 94 Q43 119 56 184
+                 L41 206 Q24 125 48 78Z"
+              fill="url(#hair)"/>
+
+        <path d="M158 91 Q183 122 168 207
+                 L184 220 Q203 113 172 75Z"
+              fill="url(#hair)"/>
+
+        <!-- eyes -->
+        <g id="eyes" fill="#29294c">
+          <ellipse cx="85" cy="132" rx="6" ry="4"/>
+          <ellipse cx="136" cy="132" rx="6" ry="4"/>
+        </g>
+
+        <path d="M74 122 Q85 115 96 122"
+              stroke="#503c55" stroke-width="3" fill="none"/>
+        <path d="M125 122 Q136 115 148 122"
+              stroke="#503c55" stroke-width="3" fill="none"/>
+
+        <!-- nose -->
+        <path d="M110 136 L106 153 Q110 157 115 153"
+              stroke="#9d6c71" fill="none" stroke-width="2"/>
+
+        <!-- mouth -->
+        <ellipse id="mouth" cx="110" cy="174"
+                 rx="8" ry="2.5" fill="#a74468"/>
+
+        <!-- earrings -->
+        <circle cx="60" cy="158" r="4" fill="#65eaff"/>
+        <circle cx="160" cy="158" r="4" fill="#65eaff"/>
+
+        <!-- necklace -->
+        <path d="M82 229 Q110 251 138 229"
+              fill="none" stroke="#64edff" stroke-width="2"/>
+        <circle cx="110" cy="246" r="5" fill="#70edff"/>
+
+        <!-- chest glow -->
+        <path d="M95 275 L110 261 L125 275"
+              fill="none" stroke="#65efff" stroke-width="2"/>
+
+      </svg>
+    </div>
+  </div>
+
+  <h3 id="status" class="status">Hello! I am ASHU AI.</h3>
+  <p class="subtitle">Your intelligent virtual assistant</p>
+
+  <button class="mic" onclick="startListening()">
+    🎤 TALK TO ME
+  </button>
+
+  <button onclick="stopSpeaking()">■ STOP VOICE</button>
+
+  <div>
+    <input id="userInput"
+      placeholder="Type your message..."
+      onkeydown="if(event.key==='Enter')sendMessage()">
+
+    <button onclick="sendMessage()">SEND ➤</button>
+  </div>
+
+  <div class="chat" id="chat">
+    <div class="message">
+      ✨ ASHU AI: Hello! How can I help you today?
+    </div>
+  </div>
+
+</main>
+
+<aside class="panel right">
+  <h3>AI INFORMATION</h3>
+
+  <div class="info">
+    <b>✦ AI Name</b>
+    ASHU AI
+  </div>
+
+  <div class="info">
+    <b>🎤 Voice System</b>
+    Female voice preference
+  </div>
+
+  <div class="info">
+    <b>🧠 Intelligence</b>
+    Local Demo
+  </div>
+
+  <div class="info">
+    <b>🌐 Language</b>
+    Hindi / English
+  </div>
+
+  <div class="info">
+    <b>⚡ Status</b>
+    Ready
+  </div>
+
+  <button onclick="clearChat()">CLEAR CHAT</button>
+</aside>
+
+</div>
+
+<footer>
+  ASHU AI © 2026 | FUTURE INTELLIGENCE
+</footer>
+
+<script>
+
+const input = document.getElementById("userInput");
+const chat = document.getElementById("chat");
+const statusText = document.getElementById("status");
+const avatar = document.getElementById("avatarWrap");
+
+let voices = [];
+let recognition = null;
+
+function loadVoices() {
+  if (!("speechSynthesis" in window)) return;
+  voices = speechSynthesis.getVoices();
+}
+
+loadVoices();
+
+if ("speechSynthesis" in window) {
+  speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+function addMessage(name, text) {
+  const msg = document.createElement("div");
+  msg.className = "message";
+  msg.textContent = name + ": " + text;
+  chat.appendChild(msg);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function femaleVoice(language) {
+  const lang = language.toLowerCase();
+
+  const candidates = voices.filter(v =>
+    v.lang.toLowerCase().startsWith(lang)
+  );
+
+  return candidates.find(v =>
+    /female|woman|zira|heera|samantha|google.*hindi/i.test(v.name)
+  ) || candidates[0] || voices[0];
+}
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) {
+    statusText.textContent = "Speech not supported";
+    return;
+  }
+
+  speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(text);
+
+  const language = /[\u0900-\u097F]/.test(text)
+    ? "hi-IN"
+    : "en-US";
+
+  utterance.lang = language;
+
+  const voice = femaleVoice(language);
+  if (voice) utterance.voice = voice;
+
+  utterance.rate = 0.92;
+  utterance.pitch = 1.15;
+
+  utterance.onstart = () => {
+    statusText.textContent = "Speaking...";
+    avatar.classList.add("speaking");
+  };
+
+  utterance.onend = () => {
+    statusText.textContent = "I am listening...";
+    avatar.classList.remove("speaking");
+  };
+
+  utterance.onerror = () => {
+    avatar.classList.remove("speaking");
+    statusText.textContent = "Voice unavailable";
+  };
+
+  speechSynthesis.speak(utterance);
+}
+
+function getReply(message) {
+  const m = message.toLowerCase();
+
+  if (m.includes("hello") || m.includes("नमस्ते")) {
+    return "नमस्ते! मैं आपकी ASHU AI असिस्टेंट हूँ। बताइए, मैं आपकी क्या मदद करूँ?";
+  }
+
+  if (m.includes("name") || m.includes("नाम")) {
+    return "मेरा नाम ASHU AI है। मैं आपकी वर्चुअल असिस्टेंट हूँ।";
+  }
+
+  if (m.includes("time") || m.includes("समय")) {
+    return "अभी समय है " + new Date().toLocaleTimeString("hi-IN");
+  }
+
+  if (m.includes("date") || m.includes("तारीख")) {
+    return "आज की तारीख है " + new Date().toLocaleDateString("hi-IN");
+  }
+
+  if (m.includes("how are you") || m.includes("कैसी हो")) {
+    return "मैं बिल्कुल तैयार हूँ। आप बताइए, कैसे हैं?";
+  }
+
+  if (m.includes("who made you") || m.includes("किसने बनाया")) {
+    return "मुझे ASHU AI प्रोजेक्ट के रूप में बनाया जा रहा है।";
+  }
+
+  if (m.includes("bye") || m.includes("बाय")) {
+    return "अलविदा! फिर मिलेंगे। आपका दिन अच्छा रहे।";
+  }
+
+  return "मैंने आपका सवाल सुना। अभी मैं Demo Mode में हूँ। असली AI जवाब के लिए मुझे AI Backend से जोड़ना होगा।";
+}
+
+function sendMessage() {
+  const message = input.value.trim();
+
+  if (!message) return;
+
+  addMessage("YOU", message);
+  input.value = "";
+
+  statusText.textContent = "Thinking...";
+
+  setTimeout(() => {
+    const reply = getReply(message);
+    addMessage("ASHU AI", reply);
+    speak(reply);
+  }, 500);
+}
+
+function startListening() {
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    alert("Chrome में Voice Recognition उपलब्ध नहीं है।");
+    return;
+  }
+
+  if (recognition) {
+    recognition.stop();
+  }
+
+  recognition = new SpeechRecognition();
+  recognition.lang = "hi-IN";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  recognition.onstart = () => {
+    statusText.textContent = "Listening to you...";
+  };
+
+  recognition.onresult = event => {
+    input.value = event.results[0][0].transcript;
+    sendMessage();
+  };
+
+  recognition.onerror = () => {
+    statusText.textContent = "Please try speaking again.";
+  };
+
+  recognition.onend = () => {
+    if (!avatar.classList.contains("speaking")) {
+      statusText.textContent = "Ready";
+    }
+  };
+
+  recognition.start();
+}
+
+function stopSpeaking() {
+  if ("speechSynthesis" in window) {
+    speechSynthesis.cancel();
+  }
+
+  avatar.classList.remove("speaking");
+  statusText.textContent = "Voice stopped";
+}
+
+function clearChat() {
+  chat.innerHTML = "";
+  addMessage("ASHU AI", "Chat cleared. How can I help?");
+}
+
+</script>
+
 </body>
 </html>
