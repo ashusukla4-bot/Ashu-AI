@@ -1,209 +1,34 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ashu ❤️ My Love</title>
-
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{
-font-family:Arial,sans-serif;
-background:linear-gradient(135deg,#ffe0ef,#ff9ecb,#f8b8e0);
-color:#8c2859;
-overflow-x:hidden;
-min-height:100vh;
-}
-header{
-padding:18px;
-background:#ffedf5dd;
-display:flex;justify-content:space-between;
-align-items:center;flex-wrap:wrap;
-box-shadow:0 3px 15px #d94e8a30;
-position:sticky;top:0;z-index:10;
-}
-.logo{font-size:26px;font-weight:bold;color:#e33e89}
-.page{
-display:none;min-height:88vh;
-padding:55px 18px;text-align:center;
-}
-.page.active{display:block;animation:show .7s}
-@keyframes show{
-from{opacity:0;transform:translateY(20px)}
-to{opacity:1;transform:translateY(0)}
-}
-h1{font-size:clamp(38px,8vw,70px);margin:20px 0}
-h2{font-size:clamp(28px,6vw,42px);margin:20px;color:#dc3e88}
-p{line-height:1.9;color:#87305d}
-.glow{
-background:linear-gradient(90deg,#e72e88,#ff69ad,#a744a1);
-color:transparent;background-clip:text;
-}
-.card{
-width:min(650px,100%);
-margin:25px auto;padding:30px 20px;
-background:#fff9fcdd;
-border:2px solid #ffacd0;
-border-radius:25px;
-box-shadow:0 12px 35px #d94e8a35;
-}
-.anime{font-size:85px;animation:float 3s infinite}
-@keyframes float{50%{transform:translateY(-15px)}}
-button{
-padding:14px 25px;margin:10px;
-border:0;border-radius:30px;
-background:linear-gradient(90deg,#ff69ad,#e83e91);
-color:white;font-size:16px;font-weight:bold;
-cursor:pointer;box-shadow:0 5px 15px #d94e8a45;
-transition:.3s;
-}
-button:hover{transform:scale(1.08)}
-.no{background:#fff;color:#dc3e88;border:1px solid #e83e91}
-.heart{
-position:fixed;bottom:-40px;
-pointer-events:none;z-index:20;
-animation:rain linear forwards;
-}
-@keyframes rain{
-to{transform:translateY(-115vh) rotate(360deg);opacity:0}
-}
-#answer,#secret{display:none;margin-top:25px;line-height:2}
-footer{text-align:center;padding:25px;color:#a33970}
-nav{display:flex;gap:10px;flex-wrap:wrap}
-nav button{font-size:13px;padding:10px 14px;margin:2px}
-@media(max-width:600px){
-header{justify-content:center;gap:12px}
-nav{justify-content:center}
-.page{padding:40px 12px}
-.card{padding:23px 14px}
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ASHU AI</title>
+  <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
 
-<header>
-<div class="logo">💗 Ashu</div>
-<nav>
-<button onclick="showPage('home')">🏠 Home</button>
-</nav>
-</header>
+  <header>
+    <h2>⚡ ASHU AI</h2>
+    <span>PERSONAL AI ASSISTANT</span>
+  </header>
 
-<main>
+  <main>
+    <section class="panel">
+      <h3>🤖 AI CORE</h3>
+      <div class="orb">AI</div>
+      <h2>Welcome to ASHU AI</h2>
+      <p>Your personal intelligent assistant.</p>
 
-<!-- HOME PAGE -->
-<section id="home" class="page active">
-<div class="anime">🌸💗🌸</div>
-<h1 class="glow">Welcome To Ashu</h1>
-<h2>My Romantic World ❤️</h2>
-<p>A beautiful story begins with a beautiful feeling.</p>
-<p>तुम्हारी मुस्कान मेरी दुनिया की सबसे प्यारी चीज है।</p>
-<button onclick="showPage('proposal')">Enter My World 💌</button>
-</section>
+      <button onclick="startListening()">🎤 Speak</button>
 
-<!-- FIRST PROPOSAL PAGE -->
-<section id="proposal" class="page">
-<h2>💍 A Special Question 💍</h2>
-<div class="card">
-<div class="anime">💐</div>
-<h2>Will You Be Mine?</h2>
-<p>क्या तुम मेरी इस खूबसूरत कहानी का हिस्सा बनोगे?</p>
-<button onclick="yesClick()">YES ❤️</button>
-<button class="no" onclick="noClick()">NO 🙈</button>
-<div id="answer"></div>
-</div>
-</section>
+      <input id="userInput" placeholder="Type your message...">
+      <button onclick="sendMessage()">Send</button>
 
-<!-- SECOND PROPOSAL PAGE -->
-<section id="nextProposal" class="page">
-<div class="anime">💖</div>
-<h1 class="glow">You Said YES!</h1>
-<h2>Our Beautiful Story Begins 💕</h2>
-<div class="card">
-<p>तुम्हारे इस प्यारे जवाब ने इस पल को और भी खास बना दिया।</p>
-<p>May every chapter of our story be filled with happiness. 🌸</p>
-<button onclick="showPage('surprisePage')">Open Your Surprise 🎁</button>
-</div>
-</section>
+      <div id="response">System Online...</div>
+    </section>
+  </main>
 
-<!-- HIDDEN SURPRISE -->
-<section id="surprisePage" class="page">
-<h2>🎁 A Hidden Surprise 🎁</h2>
-<div class="card">
-<div class="anime">🎀💝🎀</div>
-<p>एक छोटा-सा surprise सिर्फ तुम्हारे लिए!</p>
-<button onclick="showPage('secretPage')">Unlock Surprise 🔐</button>
-</div>
-</section>
-
-<!-- SECRET MESSAGE -->
-<section id="secretPage" class="page">
-<h1 class="glow">A Secret Message 💌</h1>
-<div class="card">
-<div class="anime">💗🌷💗</div>
-<h2>Dear Special Person</h2>
-<p>
-तुम हमेशा खुश रहो, मुस्कुराते रहो,
-अपने सारे सपने पूरे करो और जिंदगी में खूब आगे बढ़ो।
-तुम्हारी दुनिया हमेशा प्यार और खुशियों से भरी रहे। ❤️
-</p>
-<h2>With Love — Ashu 💖</h2>
-<button onclick="showPage('home')">Back To Home 🏠</button>
-</div>
-</section>
-
-</main>
-
-<footer>Made with ❤️ by Ashu</footer>
-
-<audio id="music" autoplay loop>
-<source src="love-song.mp3" type="audio/mpeg">
-</audio>
-
-<script>
-
-// PAGE CHANGE
-function showPage(id){
-document.querySelectorAll('.page').forEach(p=>{
-p.classList.remove('active');
-});
-document.getElementById(id).classList.add('active');
-window.scrollTo({top:0,behavior:'smooth'});
-}
-
-// YES BUTTON
-function yesClick(){
-showPage('nextProposal');
-for(let i=0;i<30;i++){
-setTimeout(createHeart,i*80);
-}
-}
-
-// NO BUTTON
-function noClick(){
-const a=document.getElementById('answer');
-a.style.display='block';
-a.innerHTML='कोई बात नहीं 😊 तुम्हारे जवाब की इज़्ज़त है।';
-}
-
-// HEART RAIN
-function createHeart(){
-const h=document.createElement('div');
-h.className='heart';
-h.innerHTML=['💗','💖','💕','💘','🌸'][Math.floor(Math.random()*5)];
-h.style.left=Math.random()*100+'vw';
-h.style.fontSize=(15+Math.random()*25)+'px';
-h.style.animationDuration=(5+Math.random()*6)+'s';
-document.body.appendChild(h);
-setTimeout(()=>h.remove(),12000);
-}
-setInterval(createHeart,350);
-
-// MUSIC AUTOPLAY
-const music=document.getElementById('music');
-music.volume=.35;
-music.play().catch(()=>{});
-
-</script>
+  <script src="script.js"></script>
 </body>
 </html>
